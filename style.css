@@ -5848,3 +5848,350 @@ body {
   -webkit-appearance: none;
   margin: 0;
 }
+
+
+/* ========================================== */
+/* DERS NOTLARI (GEMINI NOTEBOOK PDF OKUYUCU) */
+/* ========================================== */
+.notes-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.notes-doc-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notes-doc-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #4c1d95;
+}
+
+.notes-doc-sub {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #6b21a8;
+}
+
+.notes-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.notes-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.notes-tip-bar {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f5f3ff;
+  border: 1.5px dashed #c4b5fd;
+  color: #5b21b6;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.notes-viewer-wrap {
+  width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid #d8b4fe;
+  background: #faf5ff;
+  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.1);
+}
+
+.notes-pdf-frame {
+  display: block;
+  width: 100%;
+  height: 75vh;
+  min-height: 520px;
+  border: none;
+  background: #ffffff;
+}
+
+@media (max-width: 720px) {
+  .notes-pdf-frame {
+    height: 62vh;
+    min-height: 400px;
+  }
+}
+
+
+/* ========================================== */
+/* SOL MENÜ (SIDEBAR) KAYDIRMA ÇUBUĞU         */
+/* ========================================== */
+.portal-sidebar {
+  padding: 18px 10px 16px 14px;
+  gap: 14px;
+}
+
+.sidebar-brand,
+.sidebar-footer-card {
+  flex-shrink: 0;
+}
+
+.sidebar-nav {
+  gap: 9px;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 6px;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #d8b4fe transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: #d8b4fe;
+  border-radius: 999px;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb:hover {
+  background: #a855f7;
+}
+
+.sidebar-nav .nav-item-btn {
+  flex-shrink: 0;
+  padding: 10px 12px;
+}
+
+
+/* ========================================== */
+/* ÇİZGİ ROMANLAR RAFI & KATALOG GÖRÜNÜMÜ     */
+/* ========================================== */
+.notes-catalog-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.notes-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  max-width: 380px;
+}
+
+.notes-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.95rem;
+  pointer-events: none;
+}
+
+.notes-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 42px;
+  padding: 0 14px 0 38px;
+  border-radius: 999px;
+  border: 1.5px solid #d8b4fe;
+  background: #faf5ff;
+  color: #4c1d95;
+  font-size: 0.94rem;
+  font-weight: 600;
+  outline: none;
+}
+
+.notes-search-input:focus {
+  border-color: #9333ea;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.14);
+}
+
+.notes-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.notes-filter-btn.active {
+  background: linear-gradient(135deg, #9333ea, #ec4899);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(147, 51, 234, 0.24);
+}
+
+.notes-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.notes-comic-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 2px solid #e9d5ff;
+  box-shadow: 0 8px 22px rgba(139, 92, 246, 0.09);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.notes-comic-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(139, 92, 246, 0.16);
+  border-color: #c084fc;
+}
+
+.notes-comic-card.is-read {
+  border-color: #6ee7b7;
+}
+
+.notes-cover-wrap {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #f5f3ff;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.notes-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+.notes-comic-card:hover .notes-cover-img {
+  transform: scale(1.03);
+}
+
+.notes-num-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(107, 33, 168, 0.9);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.notes-read-ribbon {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.94);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.notes-card-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.notes-card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #31105e;
+  cursor: pointer;
+  line-height: 1.35;
+}
+
+.notes-card-meta {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #7c3aed;
+}
+
+.notes-card-actions {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notes-open-btn {
+  flex: 1;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+
+.notes-check-btn {
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #d8b4fe;
+  background: #faf5ff;
+  color: #6b21a8;
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.notes-check-btn:hover {
+  background: #ede9fe;
+}
+
+.notes-check-btn.checked {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #059669;
+}
+
+.notes-reader-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px dashed #e9d5ff;
+}
+
+.notes-reader-arrows {
+  display: flex;
+  gap: 8px;
+}
+
+.notes-empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 36px 16px;
+  color: #6b21a8;
+  font-weight: 700;
+  font-size: 1rem;
+}

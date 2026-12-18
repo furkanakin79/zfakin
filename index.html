@@ -19,7 +19,7 @@
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   
-  <link rel="stylesheet" href="style.css?v=2.4">
+  <link rel="stylesheet" href="style.css?v=5.3">
   <link rel="stylesheet" href="sayi-avcilari.css?v=3.9">
 </head>
 <body>
@@ -124,6 +124,14 @@
           <div class="nav-text">
             <span class="nav-title">Doğru &amp; Açı</span>
             <span class="nav-sub">Işın, Doğru Parçası &amp; Açı</span>
+          </div>
+        </button>
+
+        <button class="nav-item-btn" id="tabBtnNotes" data-view="notes">
+          <span class="nav-icon">📚</span>
+          <div class="nav-text">
+            <span class="nav-title">Çizgi Romanlar</span>
+            <span class="nav-sub">PDF Okuma Köşesi</span>
           </div>
         </button>
       </nav>
@@ -1825,6 +1833,82 @@
         </div>
       </section>
 
+      <!-- ========================================== -->
+      <!-- GÖRÜNÜM 12: DERS NOTLARI (NOTEBOOK PDF)    -->
+      <!-- ========================================== -->
+      <section id="viewNotes" class="portal-view">
+        <div class="area-mult-container">
+          <div class="mult-top-banner card-glass">
+            <div class="mult-title-wrap">
+              <div class="mult-icon-badge" style="background: linear-gradient(135deg, #6366f1, #ec4899);">
+                <span>📚</span>
+              </div>
+              <div class="mult-title-text">
+                <h2>Çizgi Romanlar</h2>
+                <p>Rafından bir bölüm seç, oku ve bitirdiklerini ✅ Okudum olarak işaretle! 📖</p>
+              </div>
+            </div>
+            <div class="mult-mode-toggle-bar" style="align-items: center; gap: 10px;">
+              <div class="ped-score-badge" id="notesProgressBadge">Okunan: 0 / 2</div>
+            </div>
+          </div>
+
+          <!-- 1. RAF / KATALOG GÖRÜNÜMÜ -->
+          <div id="notesCatalogView" class="ped-card card-glass">
+            <div class="notes-catalog-toolbar">
+              <div class="notes-search-wrap">
+                <span class="notes-search-icon">🔍</span>
+                <input type="text" id="notesSearchInput" class="notes-search-input" placeholder="Ders adı veya numarası ara..." oninput="NOTES.onSearch(this.value)">
+              </div>
+              <div class="notes-filter-pills">
+                <button class="btn-preset-chip notes-filter-btn active" data-filter="all" onclick="NOTES.setFilter('all')">Tümü</button>
+                <button class="btn-preset-chip notes-filter-btn" data-filter="unread" onclick="NOTES.setFilter('unread')">Okunmadı</button>
+                <button class="btn-preset-chip notes-filter-btn" data-filter="read" onclick="NOTES.setFilter('read')">✅ Okudum</button>
+              </div>
+            </div>
+
+            <div id="notesCatalogGrid" class="notes-catalog-grid"></div>
+          </div>
+
+          <!-- 2. OKUYUCU GÖRÜNÜMÜ -->
+          <div id="notesReaderView" class="ped-card card-glass" style="display: none;">
+            <div class="notes-reader-nav">
+              <button class="btn btn-secondary notes-action-btn" onclick="NOTES.backToCatalog()">
+                <span>←</span> Rafa Dön
+              </button>
+              <div class="notes-reader-arrows">
+                <button id="notesPrevBtn" class="btn btn-secondary notes-action-btn" onclick="NOTES.prevDoc()">◀ Önceki</button>
+                <button id="notesNextBtn" class="btn btn-secondary notes-action-btn" onclick="NOTES.nextDoc()">Sonraki ▶</button>
+              </div>
+            </div>
+
+            <div class="notes-toolbar">
+              <div class="notes-doc-meta">
+                <h3 id="notesDocTitle" class="notes-doc-title">Ders 1</h3>
+                <span id="notesDocSub" class="notes-doc-sub">PDF Çizgi Roman</span>
+              </div>
+              <div class="notes-actions">
+                <button id="notesReaderReadBtn" class="notes-check-btn" onclick="NOTES.toggleRead()">○ Okudum İşaretle</button>
+                <a id="notesOpenNewTabBtn" href="pdfs/L1.pdf" target="_blank" rel="noopener" class="btn btn-primary notes-action-btn">
+                  <span>🔍</span> Tam Ekran Aç ↗
+                </a>
+                <a id="notesDownloadBtn" href="pdfs/L1.pdf" download="L1.pdf" class="btn btn-secondary notes-action-btn">
+                  <span>⬇️</span> İndir
+                </a>
+              </div>
+            </div>
+
+            <div class="notes-tip-bar">
+              💡 <b>İpucu:</b> Tablet veya telefonda sayfa içi kaydırma kısıtlı olursa yukarıdaki <b>"Tam Ekran Aç ↗"</b> butonuna dokunarak rahatça yakınlaştırıp okuyabilirsin.
+            </div>
+
+            <div class="notes-viewer-wrap">
+              <iframe id="notesPdfFrame" class="notes-pdf-frame" title="Çizgi Roman PDF Okuyucu" loading="lazy"></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </div>
   </div>
 
@@ -2138,7 +2222,8 @@
   <script src="geometry.js?v=3.0"></script>
   <script src="measurements.js?v=4.9"></script>
   <script src="angles.js?v=4.4"></script>
-  <script src="app.js?v=4.3"></script>
+  <script src="notes.js?v=5.4"></script>
+  <script src="app.js?v=5.2"></script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});

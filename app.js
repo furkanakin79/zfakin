@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const tabBtnGeometry = document.getElementById('tabBtnGeometry');
   const tabBtnMeasurements = document.getElementById('tabBtnMeasurements');
   const tabBtnAngles = document.getElementById('tabBtnAngles');
+  const tabBtnNotes = document.getElementById('tabBtnNotes');
 
   const viewPlanner = document.getElementById('viewPlanner');
   const viewMath = document.getElementById('viewMath');
@@ -26,6 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const viewGeometry = document.getElementById('viewGeometry');
   const viewMeasurements = document.getElementById('viewMeasurements');
   const viewAngles = document.getElementById('viewAngles');
+  const viewNotes = document.getElementById('viewNotes');
 
   const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
   const portalSidebar = document.getElementById('portalSidebar');
@@ -44,6 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tabBtnGeometry) tabBtnGeometry.classList.remove('active');
     if (tabBtnMeasurements) tabBtnMeasurements.classList.remove('active');
     if (tabBtnAngles) tabBtnAngles.classList.remove('active');
+    if (tabBtnNotes) tabBtnNotes.classList.remove('active');
 
     if (viewPlanner) viewPlanner.classList.remove('active');
     if (viewMath) viewMath.classList.remove('active');
@@ -56,6 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (viewGeometry) viewGeometry.classList.remove('active');
     if (viewMeasurements) viewMeasurements.classList.remove('active');
     if (viewAngles) viewAngles.classList.remove('active');
+    if (viewNotes) viewNotes.classList.remove('active');
 
     if (viewName === 'planner') {
       if (tabBtnPlanner) tabBtnPlanner.classList.add('active');
@@ -143,6 +147,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (window.initAnglesPage) {
         window.initAnglesPage();
       }
+    } else if (viewName === 'notes') {
+      if (tabBtnNotes) tabBtnNotes.classList.add('active');
+      if (viewNotes) viewNotes.classList.add('active');
+      if (mobilePortalTitle) mobilePortalTitle.textContent = '📚 Çizgi Romanlar';
+
+      if (window.initNotesPage) {
+        window.initNotesPage();
+      }
     }
 
     // Mobilde/Tablette tıklandıktan sonra sol menüyü kapat
@@ -193,6 +205,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (tabBtnAngles) {
     tabBtnAngles.addEventListener('click', () => switchTab('angles'));
+  }
+
+  if (tabBtnNotes) {
+    tabBtnNotes.addEventListener('click', () => switchTab('notes'));
   }
 
   if (sidebarToggleBtn && portalSidebar) {
