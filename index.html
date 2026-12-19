@@ -19,7 +19,7 @@
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   
-  <link rel="stylesheet" href="style.css?v=5.3">
+  <link rel="stylesheet" href="style.css?v=5.5">
   <link rel="stylesheet" href="sayi-avcilari.css?v=3.9">
 </head>
 <body>
@@ -1885,26 +1885,28 @@
             <div class="notes-toolbar">
               <div class="notes-doc-meta">
                 <h3 id="notesDocTitle" class="notes-doc-title">Ders 1</h3>
-                <span id="notesDocSub" class="notes-doc-sub">PDF Çizgi Roman</span>
+                <span id="notesDocSub" class="notes-doc-sub">Çizgi Roman</span>
               </div>
               <div class="notes-actions">
+                <div class="notes-layout-switch">
+                  <button class="btn-preset-chip notes-layout-btn active" data-layout="single" onclick="NOTES.setLayout('single')">📖 Tek Sayfa</button>
+                  <button class="btn-preset-chip notes-layout-btn" data-layout="scroll" onclick="NOTES.setLayout('scroll')">📜 Alt Alta</button>
+                </div>
                 <button id="notesReaderReadBtn" class="notes-check-btn" onclick="NOTES.toggleRead()">○ Okudum İşaretle</button>
-                <a id="notesOpenNewTabBtn" href="pdfs/L1.pdf" target="_blank" rel="noopener" class="btn btn-primary notes-action-btn">
-                  <span>🔍</span> Tam Ekran Aç ↗
-                </a>
+                <button class="btn btn-primary notes-action-btn" onclick="NOTES.openFullscreen()">
+                  <span>🔍</span> Tam Ekran Oku
+                </button>
                 <a id="notesDownloadBtn" href="pdfs/L1.pdf" download="L1.pdf" class="btn btn-secondary notes-action-btn">
-                  <span>⬇️</span> İndir
+                  <span>⬇️</span> PDF İndir
                 </a>
               </div>
             </div>
 
             <div class="notes-tip-bar">
-              💡 <b>İpucu:</b> Tablet veya telefonda sayfa içi kaydırma kısıtlı olursa yukarıdaki <b>"Tam Ekran Aç ↗"</b> butonuna dokunarak rahatça yakınlaştırıp okuyabilirsin.
+              💡 <b>İpucu:</b> iPad'de sayfayı sağa/sola kaydırarak sayfa çevirebilir, <b>"🔍 Tam Ekran Oku"</b> ile uygulama içinden çıkmadan büyük ekranda okuyabilirsin!
             </div>
 
-            <div class="notes-viewer-wrap">
-              <iframe id="notesPdfFrame" class="notes-pdf-frame" title="Çizgi Roman PDF Okuyucu" loading="lazy"></iframe>
-            </div>
+            <div id="notesPagesStage" class="notes-pages-stage"></div>
           </div>
         </div>
       </section>
@@ -2209,6 +2211,20 @@
   <!-- Canvas for Confetti -->
   <canvas id="confettiCanvas"></canvas>
 
+  <!-- Çizgi Roman Uygulama İçi Tam Ekran Okuyucu -->
+  <div id="notesFullscreenOverlay" class="notes-fs-overlay" role="dialog" aria-modal="true">
+    <div class="notes-fs-bar">
+      <button class="notes-fs-close-btn" onclick="NOTES.closeFullscreen()">✕ Kapat</button>
+      <div id="notesFsTitle" class="notes-fs-title">Çizgi Roman</div>
+      <div class="notes-fs-right">
+        <button class="btn-preset-chip notes-layout-btn active" data-layout="single" onclick="NOTES.setLayout('single')">📖 Tek Sayfa</button>
+        <button class="btn-preset-chip notes-layout-btn" data-layout="scroll" onclick="NOTES.setLayout('scroll')">📜 Alt Alta</button>
+        <button id="notesFsReadBtn" class="notes-check-btn" onclick="NOTES.toggleRead()">○ Okudum</button>
+      </div>
+    </div>
+    <div id="notesFsBody" class="notes-fs-body"></div>
+  </div>
+
   <!-- Scriptler -->
   <script src="confetti.js?v=2.4"></script>
   <script src="planner.js?v=2.4"></script>
@@ -2222,7 +2238,7 @@
   <script src="geometry.js?v=3.0"></script>
   <script src="measurements.js?v=4.9"></script>
   <script src="angles.js?v=4.4"></script>
-  <script src="notes.js?v=5.4"></script>
+  <script src="notes.js?v=5.5"></script>
   <script src="app.js?v=5.2"></script>
   <script>
     if ('serviceWorker' in navigator) {

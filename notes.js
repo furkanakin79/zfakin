@@ -13,6 +13,7 @@
       pages: 6,
       size: '1,26 MB',
       cover: 'pdfs/covers/L1.jpg',
+      pagesDir: 'pdfs/pages/L1',
       url: 'pdfs/L1.pdf',
       filename: 'L1.pdf'
     },
@@ -24,6 +25,7 @@
       pages: 5,
       size: '1,00 MB',
       cover: 'pdfs/covers/L2.jpg',
+      pagesDir: 'pdfs/pages/L2',
       url: 'pdfs/L2.pdf',
       filename: 'L2.pdf'
     },
@@ -35,17 +37,22 @@
       pages: 6,
       size: '1,16 MB',
       cover: 'pdfs/covers/L3.jpg',
+      pagesDir: 'pdfs/pages/L3',
       url: 'pdfs/L3.pdf',
       filename: 'L3.pdf'
     }
   ];
 
   let activeDocId = 'l1';
+  let currentPage = 1;
   let viewMode = 'catalog'; // 'catalog' | 'reader'
+  let readLayout = 'single'; // 'single' | 'scroll'
   let filterMode = 'all';   // 'all' | 'unread' | 'read'
   let searchQuery = '';
+  let isFullscreen = false;
   let readSet = loadReadSet();
   let initialized = false;
+  let touchStartX = null;
 
   function loadReadSet() {
     try {
@@ -72,11 +79,60 @@
     return idx >= 0 ? idx : 0;
   }
 
+  function pageUrl(doc, pageNum) {
+    return `${doc.pagesDir}/${pageNum}.jpg`;
+  }
+
   function updateProgressBadge() {
     const badge = document.getElementById('notesProgressBadge');
     if (badge) {
       badge.textContent = `Okunan: ${readSet.size} / ${DOCS.length}`;
     }
+  }
+
+  function buildPagesHtml(doc, inFullscreen) {
+    if (readLayout === 'scroll') {
+      let imgs = '';
+      for (let p = 1; p <= doc.pages; p++) {
+        imgs += `
+          <div class="notes-scroll-page">
+            <img src="${pageUrl(doc, p)}" alt="${doc.title} - Sayfa ${p}" class="notes-page-img" loading="lazy">
+            <span class="notes-page-chip">Sayfa ${p} / ${doc.pages}</span>
+          </div>
+        `;
+      }
+      return `<div class="notes-scroll-strip">${imgs}</div>`;
+    }
+
+    const prevDisabled = currentPage <= 1 ? 'disabled' : '';
+    const nextDisabled = currentPage >= doc.pages ? 'disabled' : '';
+    return `
+      <div class="notes-single-stage ${inFullscreen ? 'fs' : ''}">
+        <img src="${pageUrl(doc, currentPage)}" alt="${doc.title} - Sayfa ${currentPage}" class="notes-page-img single">
+        <div class="notes-page-controls">
+          <button class="btn btn-secondary notes-page-btn" onclick="NOTES.prevPage()" ${prevDisabled}>◀ Önceki Sayfa</button>
+          <span class="notes-page-indicator">Sayfa ${currentPage} / ${doc.pages}</span>
+          <button class="btn btn-primary notes-page-btn" onclick="NOTES.nextPage()" ${nextDisabled}>Sonraki Sayfa ▶</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function attachSwipeHandlers(el) {
+    if (!el) return;
+    el.ontouchstart = (e) => {
+      if (readLayout !== 'single' || !e.touches || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+    };
+    el.ontouchend = (e) => {
+      if (readLayout !== 'single' || touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(dx) > 55) {
+        if (dx < 0) window.NOTES.nextPage();
+        else window.NOTES.prevPage();
+      }
+    };
   }
 
   function renderCatalog() {
@@ -133,16 +189,14 @@
 
     const titleEl = document.getElementById('notesDocTitle');
     const subEl = document.getElementById('notesDocSub');
-    const openBtn = document.getElementById('notesOpenNewTabBtn');
     const dlBtn = document.getElementById('notesDownloadBtn');
     const readBtn = document.getElementById('notesReaderReadBtn');
     const prevBtn = document.getElementById('notesPrevBtn');
     const nextBtn = document.getElementById('notesNextBtn');
-    const frame = document.getElementById('notesPdfFrame');
+    const stageEl = document.getElementById('notesPagesStage');
 
     if (titleEl) titleEl.textContent = doc.title;
     if (subEl) subEl.textContent = `${doc.subtitle} · ${doc.size}`;
-    if (openBtn) openBtn.href = doc.url;
     if (dlBtn) {
       dlBtn.href = doc.url;
       dlBtn.download = doc.filename;
@@ -154,12 +208,45 @@
     if (prevBtn) prevBtn.disabled = idx <= 0;
     if (nextBtn) nextBtn.disabled = idx >= DOCS.length - 1;
 
-    if (frame && frame.dataset.loadedUrl !== doc.url) {
-      frame.dataset.loadedUrl = doc.url;
-      frame.src = doc.url + '#view=FitH';
+    document.querySelectorAll('#viewNotes .notes-layout-btn, #notesFullscreenOverlay .notes-layout-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.layout === readLayout);
+    });
+
+    if (stageEl) {
+      stageEl.innerHTML = buildPagesHtml(doc, false);
+      attachSwipeHandlers(stageEl);
+    }
+
+    if (isFullscreen) {
+      renderFullscreen();
     }
 
     updateProgressBadge();
+  }
+
+  function renderFullscreen() {
+    const overlay = document.getElementById('notesFullscreenOverlay');
+    const body = document.getElementById('notesFsBody');
+    const title = document.getElementById('notesFsTitle');
+    const readBtn = document.getElementById('notesFsReadBtn');
+    if (!overlay || !body) return;
+
+    const doc = getDoc(activeDocId);
+    const isRead = readSet.has(doc.id);
+
+    overlay.classList.toggle('open', isFullscreen);
+    document.body.style.overflow = isFullscreen ? 'hidden' : '';
+
+    if (title) title.textContent = `${doc.title}`;
+    if (readBtn) {
+      readBtn.textContent = isRead ? '✅ Okudum' : '○ Okudum';
+      readBtn.classList.toggle('checked', isRead);
+    }
+
+    if (isFullscreen) {
+      body.innerHTML = buildPagesHtml(doc, true);
+      attachSwipeHandlers(body);
+    }
   }
 
   function syncViews() {
@@ -169,11 +256,24 @@
     if (readEl) readEl.style.display = viewMode === 'reader' ? 'block' : 'none';
 
     if (viewMode === 'catalog') {
+      isFullscreen = false;
+      renderFullscreen();
       renderCatalog();
     } else {
       renderReader();
     }
   }
+
+  document.addEventListener('keydown', (e) => {
+    if (!isFullscreen) return;
+    if (e.key === 'Escape') {
+      window.NOTES.closeFullscreen();
+    } else if (readLayout === 'single' && e.key === 'ArrowRight') {
+      window.NOTES.nextPage();
+    } else if (readLayout === 'single' && e.key === 'ArrowLeft') {
+      window.NOTES.prevPage();
+    }
+  });
 
   window.initNotesPage = function () {
     if (!initialized) {
@@ -185,6 +285,7 @@
   window.NOTES = {
     openDoc(id) {
       activeDocId = id;
+      currentPage = 1;
       viewMode = 'reader';
       syncViews();
     },
@@ -196,6 +297,7 @@
       const idx = getDocIndex(activeDocId);
       if (idx > 0) {
         activeDocId = DOCS[idx - 1].id;
+        currentPage = 1;
         renderReader();
       }
     },
@@ -203,8 +305,34 @@
       const idx = getDocIndex(activeDocId);
       if (idx < DOCS.length - 1) {
         activeDocId = DOCS[idx + 1].id;
+        currentPage = 1;
         renderReader();
       }
+    },
+    prevPage() {
+      if (currentPage > 1) {
+        currentPage--;
+        renderReader();
+      }
+    },
+    nextPage() {
+      const doc = getDoc(activeDocId);
+      if (currentPage < doc.pages) {
+        currentPage++;
+        renderReader();
+      }
+    },
+    setLayout(layout) {
+      readLayout = layout;
+      renderReader();
+    },
+    openFullscreen() {
+      isFullscreen = true;
+      renderFullscreen();
+    },
+    closeFullscreen() {
+      isFullscreen = false;
+      renderFullscreen();
     },
     toggleRead(id) {
       const targetId = id || activeDocId;

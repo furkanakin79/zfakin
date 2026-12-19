@@ -1,5 +1,5 @@
 // Service Worker - Çevrimdışı Çalışma & Anında Güncelleme Desteği
-const CACHE_NAME = 'ders-yildizi-v5.4';
+const CACHE_NAME = 'ders-yildizi-v5.5';
 const ASSETS = [
   './',
   './index.html',

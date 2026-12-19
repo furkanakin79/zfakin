@@ -6195,3 +6195,175 @@ body {
   font-weight: 700;
   font-size: 1rem;
 }
+
+
+/* ========================================== */
+/* ÇİZGİ ROMAN GÖRSEL OKUYUCU & TAM EKRAN     */
+/* ========================================== */
+.notes-layout-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notes-layout-btn.active {
+  background: linear-gradient(135deg, #9333ea, #ec4899);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 3px 10px rgba(147, 51, 234, 0.24);
+}
+
+.notes-pages-stage {
+  width: 100%;
+  border-radius: 18px;
+  border: 2px solid #e9d5ff;
+  background: #faf5ff;
+  padding: 14px;
+  box-sizing: border-box;
+}
+
+.notes-single-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.notes-page-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(88, 28, 135, 0.14);
+  background: #ffffff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.notes-single-stage.fs .notes-page-img.single {
+  max-height: calc(100dvh - 155px);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.notes-page-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+
+.notes-page-btn {
+  min-width: 140px;
+}
+
+.notes-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.notes-page-indicator {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #d8b4fe;
+  color: #5b21b6;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.notes-scroll-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.notes-scroll-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.notes-page-chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #ede9fe;
+  color: #6b21a8;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+/* Uygulama İçi Tam Ekran Overlay (iPad PWA dostu) */
+.notes-fs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  flex-direction: column;
+  background: #1e1333;
+}
+
+.notes-fs-overlay.open {
+  display: flex;
+}
+
+.notes-fs-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 2px solid #d8b4fe;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+}
+
+.notes-fs-close-btn {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #ec4899, #8b5cf6);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.96rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
+}
+
+.notes-fs-title {
+  font-weight: 800;
+  font-size: 1rem;
+  color: #4c1d95;
+  text-align: center;
+  flex: 1;
+  min-width: 140px;
+}
+
+.notes-fs-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.notes-fs-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 14px max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  touch-action: pan-y pinch-zoom;
+}
