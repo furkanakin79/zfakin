@@ -112,3 +112,39 @@ class MiniConfetti {
 }
 
 window.confettiEffect = new MiniConfetti('confettiCanvas');
+
+// Compatibility shim: lets all modules calling window.confetti(...) trigger MiniConfetti
+window.confetti = function (opts = {}) {
+  if (!window.confettiEffect || !window.confettiEffect.canvas) return;
+  const count = opts.particleCount || 65;
+  const origin = opts.origin || {};
+  const x = (origin.x !== undefined ? origin.x : 0.5) * window.innerWidth;
+  const y = (origin.y !== undefined ? origin.y : 0.55) * window.innerHeight;
+  window.confettiEffect.burst(x, y, count);
+};
+
+// Shared AudioContext helper to avoid hitting iPad Safari's ~6 AudioContext limit
+window._sharedSoftAudioCtx = null;
+window.playSoftTone = function (freq = 540, type = 'sine', duration = 0.13, volume = 0.11) {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!window._sharedSoftAudioCtx) {
+      window._sharedSoftAudioCtx = new AudioCtx();
+    }
+    const ctx = window._sharedSoftAudioCtx;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(volume, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration + 0.01);
+  } catch (e) {}
+};

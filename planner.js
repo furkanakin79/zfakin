@@ -1756,9 +1756,23 @@ function updateDayTitle() {
 // BACKUP & RESTORE SYSTEMS (Import/Export JSON)
 // ==========================================================================
 
-// Export state as a downloadable JSON file
+const EXTRA_BACKUP_KEYS = [
+    'zf_comics_read_v1',
+    'zf_vocab_known_v1',
+    'zf_vocab_review_v1',
+    'zf_portal_stars_v1',
+    'sa_mistakes_v1'
+];
+
+// Export state as a downloadable JSON file (including portal-wide progress)
 document.getElementById("btnExportBackup").addEventListener("click", () => {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+    const portalExtras = {};
+    EXTRA_BACKUP_KEYS.forEach(key => {
+        const val = localStorage.getItem(key);
+        if (val !== null) portalExtras[key] = val;
+    });
+    const payload = { ...state, _portalExtras: portalExtras };
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
     const downloadAnchor = document.createElement('a');
     
     const today = new Date();
@@ -1794,9 +1808,22 @@ document.getElementById("fileBackupInput").addEventListener("change", (e) => {
                 // Confirm with user
                 const confirmRestore = confirm("Dikkat: Bu yedek dosyasını yüklediğinizde, cihazdaki mevcut tüm veriler silinip yedektekilerle değiştirilecektir. Devam etmek istiyor musunuz?");
                 if (confirmRestore) {
-                    state = { ...DEFAULT_STATE, ...importedState };
+                    const extras = importedState._portalExtras;
+                    const cleanState = { ...importedState };
+                    delete cleanState._portalExtras;
+                    state = { ...DEFAULT_STATE, ...cleanState };
                     saveState();
+                    if (extras && typeof extras === 'object') {
+                        EXTRA_BACKUP_KEYS.forEach(key => {
+                            if (Object.prototype.hasOwnProperty.call(extras, key) && typeof extras[key] === 'string') {
+                                localStorage.setItem(key, extras[key]);
+                            }
+                        });
+                    }
                     updateAllViews();
+                    if (window.ZFStats && window.ZFStats.refresh) window.ZFStats.refresh();
+                    if (window.NOTES && window.NOTES.reloadFromStorage) window.NOTES.reloadFromStorage();
+                    if (window.VOCAB && window.VOCAB.reloadFromStorage) window.VOCAB.reloadFromStorage();
                     alert("Harika! İlerlemeler başarıyla yedekten yüklendi. 🌟");
                 }
             } else {

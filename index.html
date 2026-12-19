@@ -2,7 +2,10 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Ders Yıldızı">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Ders Yıldızı & Matematik Sihirbazı 🌟</title>
   <meta name="description" content="Kuromi Çalışma Planı ve 4 İşlem Matematik Oyunu Portali.">
   <meta name="theme-color" content="#7b1fa2">
@@ -19,7 +22,7 @@
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   
-  <link rel="stylesheet" href="style.css?v=5.5">
+  <link rel="stylesheet" href="style.css?v=6.0">
   <link rel="stylesheet" href="sayi-avcilari.css?v=3.9">
 </head>
 <body>
@@ -134,12 +137,25 @@
             <span class="nav-sub">PDF Okuma Köşesi</span>
           </div>
         </button>
+
+        <button class="nav-item-btn" id="tabBtnVocab" data-view="vocab">
+          <span class="nav-icon">🃏</span>
+          <div class="nav-text">
+            <span class="nav-title">Kelime Kartları</span>
+            <span class="nav-sub">1000 İngilizce Kelime</span>
+          </div>
+        </button>
       </nav>
 
       <!-- Sol Menü Alt Rozet / Karakter Kutusu -->
       <div class="sidebar-footer-card">
         <img src="images/kr1.png" class="sidebar-kuromi-cheer" alt="Kuromi">
         <p>"Bugün harika işler başaracaksın!" ✨</p>
+        <div class="sidebar-stats-strip">
+          <span title="Toplam Yıldız">⭐ <b id="portalTotalStars">0</b></span>
+          <span title="Okunan Çizgi Roman">📚 <b id="portalComicsRead">0</b></span>
+          <span title="Bilinen Kelime">🃏 <b id="portalVocabKnown">0</b></span>
+        </div>
       </div>
     </aside>
 
@@ -1402,10 +1418,10 @@
 
           <!-- OPTIONS -->
           <div class="quiz-options-grid" id="quizOptions">
-            <button class="option-btn" onclick="SA.checkAnswer(0)">36</button>
-            <button class="option-btn" onclick="SA.checkAnswer(1)">42</button>
-            <button class="option-btn" onclick="SA.checkAnswer(2)">48</button>
-            <button class="option-btn" onclick="SA.checkAnswer(3)">45</button>
+            <button class="option-btn" onclick="SA.handleQuizAnswer(0)">36</button>
+            <button class="option-btn" onclick="SA.handleQuizAnswer(1)">42</button>
+            <button class="option-btn" onclick="SA.handleQuizAnswer(2)">48</button>
+            <button class="option-btn" onclick="SA.handleQuizAnswer(3)">45</button>
           </div>
         </div>
 
@@ -1849,7 +1865,7 @@
               </div>
             </div>
             <div class="mult-mode-toggle-bar" style="align-items: center; gap: 10px;">
-              <div class="ped-score-badge" id="notesProgressBadge">Okunan: 0 / 2</div>
+              <div class="ped-score-badge" id="notesProgressBadge">Okunan: 0 / 10</div>
             </div>
           </div>
 
@@ -1893,6 +1909,9 @@
                   <button class="btn-preset-chip notes-layout-btn" data-layout="scroll" onclick="NOTES.setLayout('scroll')">📜 Alt Alta</button>
                 </div>
                 <button id="notesReaderReadBtn" class="notes-check-btn" onclick="NOTES.toggleRead()">○ Okudum İşaretle</button>
+                <button class="btn btn-secondary notes-action-btn" onclick="NOTES.openLessonVocab()">
+                  <span>🃏</span> Bu Dersin Kelimeleri
+                </button>
                 <button class="btn btn-primary notes-action-btn" onclick="NOTES.openFullscreen()">
                   <span>🔍</span> Tam Ekran Oku
                 </button>
@@ -1907,6 +1926,111 @@
             </div>
 
             <div id="notesPagesStage" class="notes-pages-stage"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- GÖRÜNÜM 13: KELİME KARTLARI (1000 KELİME)  -->
+      <!-- ========================================== -->
+      <section id="viewVocab" class="portal-view">
+        <div class="area-mult-container">
+          <div class="mult-top-banner card-glass">
+            <div class="mult-title-wrap">
+              <div class="mult-icon-badge" style="background: linear-gradient(135deg, #ec4899, #6366f1);">
+                <span>🃏</span>
+              </div>
+              <div class="mult-title-text">
+                <h2>İngilizce Kelime Kartları</h2>
+                <p>Ders ders veya 1000 kelime karışık! Karta dokun, diğer yüzü açılsın ve anlamını gör! ✨</p>
+              </div>
+            </div>
+            <div class="mult-mode-toggle-bar">
+              <button class="btn-mode vocab-dir-btn active" data-dir="en-tr" onclick="VOCAB.setDirection('en-tr')">
+                <span class="btn-mode-icon">🇬🇧</span>
+                <span>İngilizce → Türkçe</span>
+              </button>
+              <button class="btn-mode vocab-dir-btn" data-dir="tr-en" onclick="VOCAB.setDirection('tr-en')">
+                <span class="btn-mode-icon">🇹🇷</span>
+                <span>Türkçe → İngilizce</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="ped-card card-glass">
+            <div class="vocab-controls-bar">
+              <div class="vocab-select-wrap">
+                <label for="vocabLessonSelect">📚 Ders Seç:</label>
+                <select id="vocabLessonSelect" class="styled-mult-select" onchange="VOCAB.selectLesson(this.value)"></select>
+                <button class="btn btn-secondary notes-action-btn" onclick="VOCAB.shuffleDeck()">🔀 Karıştır</button>
+              </div>
+              <div class="vocab-stats-badges">
+                <span class="vocab-badge-chip" id="vocabProgressText">Kart 1 / 20</span>
+                <span class="vocab-badge-chip known" id="vocabKnownBadge">✅ Bildim: 0</span>
+                <span class="vocab-badge-chip review" id="vocabReviewBadge">🔁 Tekrar: 0</span>
+              </div>
+            </div>
+
+            <div id="vocabEmptyState" class="vocab-empty-state" style="display: none;">
+              Bu listede henüz kelime yok! Bir kelimeyi <b>"🔁 Tekrar Et"</b> olarak işaretlediğinde burada birikir. 🌟
+            </div>
+
+            <div id="vocabSceneWrap" class="vocab-scene-wrap">
+              <div class="vocab-scene" id="vocabCardWrap" onclick="VOCAB.flipCard()" role="button" tabindex="0" aria-label="Kelime kartını çevir">
+                <div class="vocab-card" id="vocabCardInner">
+                  <!-- ÖN YÜZ -->
+                  <div class="vocab-face front">
+                    <div class="vocab-face-top">
+                      <span id="vocabFrontLang" class="vocab-lang-pill">🇬🇧 İngilizce</span>
+                      <span id="vocabFrontStatus" class="vocab-status-pill">Yeni</span>
+                    </div>
+                    <div class="vocab-face-center">
+                      <div id="vocabFrontWord" class="vocab-main-word">family</div>
+                      <button id="vocabFrontSpeakBtn" type="button" class="vocab-speak-btn" onclick="VOCAB.speakCurrent(event)">
+                        <span>🔊</span> Dinle
+                      </button>
+                    </div>
+                    <div class="vocab-face-bottom">
+                      <span id="vocabFrontMeta" class="vocab-meta-text">Ders 1 (L1) · #8</span>
+                      <span class="vocab-flip-hint">Cevabı görmek için karta dokun 👆</span>
+                    </div>
+                  </div>
+
+                  <!-- ARKA YÜZ -->
+                  <div class="vocab-face back">
+                    <div class="vocab-face-top">
+                      <span id="vocabBackLang" class="vocab-lang-pill back">🇹🇷 Türkçe Anlamı</span>
+                      <span class="vocab-status-pill back">Cevap ✨</span>
+                    </div>
+                    <div class="vocab-face-center">
+                      <div id="vocabBackWord" class="vocab-main-word">aile</div>
+                      <button id="vocabBackSpeakBtn" type="button" class="vocab-speak-btn" onclick="VOCAB.speakCurrent(event)" style="display: none;">
+                        <span>🔊</span> Dinle
+                      </button>
+                    </div>
+                    <div class="vocab-face-bottom">
+                      <span id="vocabBackMeta" class="vocab-meta-text">Ders 1 (L1) · #8 · family</span>
+                      <span class="vocab-flip-hint">Ön yüze dönmek için dokun 🔄</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="vocab-actions-row">
+              <button id="vocabPrevBtn" class="btn btn-secondary vocab-nav-btn" onclick="VOCAB.prevCard()">◀ Önceki</button>
+              <button id="vocabFlipBtn" class="btn btn-secondary vocab-flip-btn" onclick="VOCAB.flipCard()">🔄 Çevir</button>
+              <button id="vocabNextBtn" class="btn btn-secondary vocab-nav-btn" onclick="VOCAB.nextCard()">Sonraki ▶</button>
+            </div>
+
+            <div class="vocab-judge-row">
+              <button id="vocabMarkReviewBtn" class="vocab-judge-btn review" onclick="VOCAB.markReview()">🔁 Tekrar Et</button>
+              <button id="vocabMarkKnownBtn" class="vocab-judge-btn known" onclick="VOCAB.markKnown()">✅ Bildim (+1 ⭐)</button>
+            </div>
+
+            <div class="vocab-kbd-hint">
+              💡 Kısayol: <b>Boşluk / Enter</b> kartı çevirir · <b>← / →</b> ok tuşları kart değiştirir
+            </div>
           </div>
         </div>
       </section>
@@ -2226,20 +2350,22 @@
   </div>
 
   <!-- Scriptler -->
-  <script src="confetti.js?v=2.4"></script>
-  <script src="planner.js?v=2.4"></script>
+  <script src="confetti.js?v=5.6"></script>
+  <script src="planner.js?v=6.0"></script>
   <script src="math.js?v=2.4"></script>
   <script src="clock.js?v=2.4"></script>
   <script src="multiplication.js?v=2.4"></script>
   <script src="area-multiplication.js?v=3.0"></script>
   <script src="sayi-avcilari.js?v=3.8"></script>
-  <script src="fractions.js?v=3.0"></script>
-  <script src="bar-model.js?v=3.4"></script>
-  <script src="geometry.js?v=3.0"></script>
-  <script src="measurements.js?v=4.9"></script>
-  <script src="angles.js?v=4.4"></script>
-  <script src="notes.js?v=5.5"></script>
-  <script src="app.js?v=5.2"></script>
+  <script src="fractions.js?v=6.0"></script>
+  <script src="bar-model.js?v=6.0"></script>
+  <script src="geometry.js?v=6.0"></script>
+  <script src="measurements.js?v=6.0"></script>
+  <script src="angles.js?v=6.0"></script>
+  <script src="notes.js?v=6.1"></script>
+  <script src="vocab-data.js?v=6.0"></script>
+  <script src="vocab.js?v=6.0"></script>
+  <script src="app.js?v=6.0"></script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});

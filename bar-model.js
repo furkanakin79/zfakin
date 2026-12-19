@@ -251,19 +251,7 @@
   }
 
   function playSound(freq = 540) {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      gain.gain.setValueAtTime(0.12, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.15);
-    } catch (e) {}
+    if (window.playSoftTone) window.playSoftTone(freq, 'triangle', 0.14, 0.12);
   }
 
   function renderProblem() {
@@ -340,6 +328,7 @@
     if (val === p.answer) {
       playSound(760);
       solvedCount++;
+      if (window.ZFStats && window.ZFStats.addStar) window.ZFStats.addStar(1);
       if (window.confetti) window.confetti({ particleCount: 65, spread: 75, origin: { y: 0.6 } });
       fbEl.innerHTML = `🎉 <b>Harika!</b> Doğru cevap: <b>${p.answer} ${p.unit}</b> (${p.steps.join(' → ')})`;
       fbEl.className = 'bm-feedback success';

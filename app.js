@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const tabBtnMeasurements = document.getElementById('tabBtnMeasurements');
   const tabBtnAngles = document.getElementById('tabBtnAngles');
   const tabBtnNotes = document.getElementById('tabBtnNotes');
+  const tabBtnVocab = document.getElementById('tabBtnVocab');
 
   const viewPlanner = document.getElementById('viewPlanner');
   const viewMath = document.getElementById('viewMath');
@@ -28,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const viewMeasurements = document.getElementById('viewMeasurements');
   const viewAngles = document.getElementById('viewAngles');
   const viewNotes = document.getElementById('viewNotes');
+  const viewVocab = document.getElementById('viewVocab');
 
   const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
   const portalSidebar = document.getElementById('portalSidebar');
@@ -47,6 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tabBtnMeasurements) tabBtnMeasurements.classList.remove('active');
     if (tabBtnAngles) tabBtnAngles.classList.remove('active');
     if (tabBtnNotes) tabBtnNotes.classList.remove('active');
+    if (tabBtnVocab) tabBtnVocab.classList.remove('active');
 
     if (viewPlanner) viewPlanner.classList.remove('active');
     if (viewMath) viewMath.classList.remove('active');
@@ -60,6 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (viewMeasurements) viewMeasurements.classList.remove('active');
     if (viewAngles) viewAngles.classList.remove('active');
     if (viewNotes) viewNotes.classList.remove('active');
+    if (viewVocab) viewVocab.classList.remove('active');
 
     if (viewName === 'planner') {
       if (tabBtnPlanner) tabBtnPlanner.classList.add('active');
@@ -155,6 +159,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (window.initNotesPage) {
         window.initNotesPage();
       }
+    } else if (viewName === 'vocab') {
+      if (tabBtnVocab) tabBtnVocab.classList.add('active');
+      if (viewVocab) viewVocab.classList.add('active');
+      if (mobilePortalTitle) mobilePortalTitle.textContent = '🃏 Kelime Kartları';
+
+      if (window.initVocabPage) {
+        window.initVocabPage();
+      }
     }
 
     // Mobilde/Tablette tıklandıktan sonra sol menüyü kapat
@@ -210,6 +222,57 @@ document.addEventListener('DOMContentLoaded', () => {
   if (tabBtnNotes) {
     tabBtnNotes.addEventListener('click', () => switchTab('notes'));
   }
+
+  if (tabBtnVocab) {
+    tabBtnVocab.addEventListener('click', () => switchTab('vocab'));
+  }
+
+  window.openVocabForLesson = function (lessonNum) {
+    switchTab('vocab');
+    if (window.VOCAB && window.VOCAB.openLesson) {
+      window.VOCAB.openLesson(lessonNum);
+    }
+  };
+
+  // Birleşik Yıldız & İlerleme Özeti
+  const STARS_KEY = 'zf_portal_stars_v1';
+  function safeCountArray(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.length : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  window.ZFStats = {
+    getStars() {
+      try {
+        const val = parseInt(localStorage.getItem(STARS_KEY) || '0', 10);
+        return isNaN(val) ? 0 : Math.max(0, val);
+      } catch (e) {
+        return 0;
+      }
+    },
+    addStar(amount = 1) {
+      try {
+        const next = this.getStars() + (Number(amount) || 0);
+        localStorage.setItem(STARS_KEY, String(next));
+      } catch (e) {}
+      this.refresh();
+    },
+    refresh() {
+      const starsEl = document.getElementById('portalTotalStars');
+      const comicsEl = document.getElementById('portalComicsRead');
+      const vocabEl = document.getElementById('portalVocabKnown');
+      if (starsEl) starsEl.textContent = this.getStars();
+      if (comicsEl) comicsEl.textContent = safeCountArray('zf_comics_read_v1');
+      if (vocabEl) vocabEl.textContent = safeCountArray('zf_vocab_known_v1');
+    }
+  };
+
+  window.ZFStats.refresh();
 
   if (sidebarToggleBtn && portalSidebar) {
     sidebarToggleBtn.addEventListener('click', () => {

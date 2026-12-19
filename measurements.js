@@ -102,19 +102,7 @@
   };
 
   function playTone(freq = 540) {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      gain.gain.setValueAtTime(0.11, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.13);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.14);
-    } catch (e) {}
+    if (window.playSoftTone) window.playSoftTone(freq, 'sine', 0.13, 0.11);
   }
 
   function formatNum(n) {
@@ -899,6 +887,7 @@
         playTone(760);
         score++;
         if (scoreEl) scoreEl.textContent = score;
+        if (window.ZFStats && window.ZFStats.addStar) window.ZFStats.addStar(1);
         if (window.confetti) window.confetti({ particleCount: 55, spread: 70, origin: { y: 0.6 } });
         if (fbEl) {
           fbEl.textContent = `🎉 Harika! Doğru cevap: ${Number(currentQ.ans).toLocaleString('tr-TR')}!`;

@@ -1,5 +1,5 @@
 // Service Worker - Çevrimdışı Çalışma & Anında Güncelleme Desteği
-const CACHE_NAME = 'ders-yildizi-v5.5';
+const CACHE_NAME = 'ders-yildizi-v6.1';
 const ASSETS = [
   './',
   './index.html',
@@ -18,6 +18,9 @@ const ASSETS = [
   './measurements.js',
   './angles.js',
   './notes.js',
+  './vocab-data.js',
+  './vocab.js',
+  './comics.json',
   './confetti.js',
   './manifest.json'
 ];
@@ -44,6 +47,13 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
 
+  const isPdf = /\.pdf(\?|$)/i.test(e.request.url);
+  if (isPdf) {
+    // PDF dosyalarını önbelleğe alma (iPad depolama sınırını korumak için)
+    e.respondWith(fetch(e.request).catch(() => caches.match(e.request, { ignoreSearch: true })));
+    return;
+  }
+
   e.respondWith(
     fetch(e.request)
       .then((networkRes) => {
@@ -53,6 +63,6 @@ self.addEventListener('fetch', (e) => {
         }
         return networkRes;
       })
-      .catch(() => caches.match(e.request))
+      .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
 });

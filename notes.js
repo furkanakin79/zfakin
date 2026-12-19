@@ -3,8 +3,8 @@
 
   const READ_KEY = 'zf_comics_read_v1';
 
-  // Yeni ders eklemek için bu listeye 1 nesne eklemen yeterli!
-  const DOCS = [
+  // comics.json yüklenemezse (ör. file:// ile açılış) yedek liste kullanılır
+  const FALLBACK_DOCS = [
     {
       id: 'l1',
       num: 1,
@@ -40,8 +40,95 @@
       pagesDir: 'pdfs/pages/L3',
       url: 'pdfs/L3.pdf',
       filename: 'L3.pdf'
+    },
+    {
+      id: 'l4',
+      num: 4,
+      title: 'Ders 4 — Feyza & Mırmır: Kayıp Dolma Kalem',
+      subtitle: 'İngilizce Kelime Macerası · 5 sayfa',
+      pages: 5,
+      size: '1,05 MB',
+      cover: 'pdfs/covers/L4.jpg',
+      pagesDir: 'pdfs/pages/L4',
+      url: 'pdfs/L4.pdf',
+      filename: 'L4.pdf'
+    },
+    {
+      id: 'l5',
+      num: 5,
+      title: 'Ders 5 — Feyza & Mırmır: Park Macerası',
+      subtitle: 'İngilizce Kelime Macerası · 6 sayfa',
+      pages: 6,
+      size: '1,31 MB',
+      cover: 'pdfs/covers/L5.jpg',
+      pagesDir: 'pdfs/pages/L5',
+      url: 'pdfs/L5.pdf',
+      filename: 'L5.pdf'
+    },
+    {
+      id: 'l6',
+      num: 6,
+      title: 'Ders 6 — Feyza & Mırmır: Nehir Kenarındaki Dükkan',
+      subtitle: 'İngilizce Kelime Macerası · 5 sayfa',
+      pages: 5,
+      size: '1,08 MB',
+      cover: 'pdfs/covers/L6.jpg',
+      pagesDir: 'pdfs/pages/L6',
+      url: 'pdfs/L6.pdf',
+      filename: 'L6.pdf'
+    },
+    {
+      id: 'l7',
+      num: 7,
+      title: 'Ders 7 — Feyza & Mırmır: Sinema Macerası',
+      subtitle: 'İngilizce Kelime Macerası · 5 sayfa',
+      pages: 5,
+      size: '1,03 MB',
+      cover: 'pdfs/covers/L7.jpg',
+      pagesDir: 'pdfs/pages/L7',
+      url: 'pdfs/L7.pdf',
+      filename: 'L7.pdf'
+    },
+    {
+      id: 'l8',
+      num: 8,
+      title: 'Ders 8 — Feyza & Mırmır: Soğuk Bir Kış Günü',
+      subtitle: 'İngilizce Kelime Macerası · 6 sayfa',
+      pages: 6,
+      size: '1,28 MB',
+      cover: 'pdfs/covers/L8.jpg',
+      pagesDir: 'pdfs/pages/L8',
+      url: 'pdfs/L8.pdf',
+      filename: 'L8.pdf'
+    },
+    {
+      id: 'l9',
+      num: 9,
+      title: 'Ders 9 — Feyza & Mırmır: Parlak Kırmızı Taş',
+      subtitle: 'İngilizce Kelime Macerası · 6 sayfa',
+      pages: 6,
+      size: '1,37 MB',
+      cover: 'pdfs/covers/L9.jpg',
+      pagesDir: 'pdfs/pages/L9',
+      url: 'pdfs/L9.pdf',
+      filename: 'L9.pdf'
+    },
+    {
+      id: 'l10',
+      num: 10,
+      title: 'Ders 10 — Feyza & Mırmır: Kayıp Sayfa Macerası',
+      subtitle: 'İngilizce Kelime Macerası · 6 sayfa',
+      pages: 6,
+      size: '1,28 MB',
+      cover: 'pdfs/covers/L10.jpg',
+      pagesDir: 'pdfs/pages/L10',
+      url: 'pdfs/L10.pdf',
+      filename: 'L10.pdf'
     }
   ];
+
+  let DOCS = FALLBACK_DOCS.slice();
+  let comicsLoaded = false;
 
   let activeDocId = 'l1';
   let currentPage = 1;
@@ -245,6 +332,7 @@
 
     if (isFullscreen) {
       body.innerHTML = buildPagesHtml(doc, true);
+      body.scrollTop = 0;
       attachSwipeHandlers(body);
     }
   }
@@ -275,9 +363,26 @@
     }
   });
 
+  function loadComicsCatalog() {
+    if (comicsLoaded) return;
+    comicsLoaded = true;
+    fetch('./comics.json?v=6.1')
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0) {
+          DOCS = data;
+          if (!DOCS.some(d => d.id === activeDocId)) activeDocId = DOCS[0].id;
+          syncViews();
+          if (window.ZFStats && window.ZFStats.refresh) window.ZFStats.refresh();
+        }
+      })
+      .catch(() => {});
+  }
+
   window.initNotesPage = function () {
     if (!initialized) {
       initialized = true;
+      loadComicsCatalog();
     }
     syncViews();
   };
@@ -340,11 +445,27 @@
         readSet.delete(targetId);
       } else {
         readSet.add(targetId);
+        if (window.ZFStats && window.ZFStats.addStar) window.ZFStats.addStar(2);
         if (window.confetti) window.confetti({ particleCount: 45, spread: 65, origin: { y: 0.6 } });
       }
       saveReadSet();
+      if (window.ZFStats && window.ZFStats.refresh) window.ZFStats.refresh();
       if (viewMode === 'catalog') renderCatalog();
       else renderReader();
+    },
+    openLessonVocab() {
+      const doc = getDoc(activeDocId);
+      if (isFullscreen) {
+        isFullscreen = false;
+        renderFullscreen();
+      }
+      if (window.openVocabForLesson && doc && doc.num) {
+        window.openVocabForLesson(doc.num);
+      }
+    },
+    reloadFromStorage() {
+      readSet = loadReadSet();
+      if (initialized) syncViews();
     },
     setFilter(f) {
       filterMode = f;

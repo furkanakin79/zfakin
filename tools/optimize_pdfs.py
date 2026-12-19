@@ -1,14 +1,70 @@
 import os
 import io
+import re
 import sys
+import json
 import fitz  # PyMuPDF
 from PIL import Image
 
-PDF_DIR = r"C:\Users\Furkan\.gemini\antigravity\scratch\zfakin\pdfs"
+BASE_DIR = r"C:\Users\Furkan\.gemini\antigravity\scratch\zfakin"
+PDF_DIR = os.path.join(BASE_DIR, "pdfs")
 COVERS_DIR = os.path.join(PDF_DIR, "covers")
 PAGES_DIR = os.path.join(PDF_DIR, "pages")
+COMICS_JSON = os.path.join(BASE_DIR, "comics.json")
 os.makedirs(COVERS_DIR, exist_ok=True)
 os.makedirs(PAGES_DIR, exist_ok=True)
+
+def format_mb_tr(byte_size):
+    mb = byte_size / (1024 * 1024)
+    return f"{mb:.2f} MB".replace(".", ",")
+
+def update_comics_json():
+    existing = {}
+    if os.path.exists(COMICS_JSON):
+        try:
+            with open(COMICS_JSON, "r", encoding="utf-8") as f:
+                for item in json.load(f):
+                    if isinstance(item, dict) and "id" in item:
+                        existing[item["id"]] = item
+        except Exception as e:
+            print(f"Warning: could not parse existing comics.json: {e}")
+
+    items = []
+    for name in sorted(os.listdir(PDF_DIR)):
+        if not name.lower().endswith(".pdf"):
+            continue
+        m = re.match(r"^L(\d+)\.pdf$", name, re.IGNORECASE)
+        if not m:
+            continue
+        num = int(m.group(1))
+        stem = os.path.splitext(name)[0]
+        cid = f"l{num}"
+        pdf_path = os.path.join(PDF_DIR, name)
+        size_str = format_mb_tr(os.path.getsize(pdf_path))
+        doc = fitz.open(pdf_path)
+        page_count = len(doc)
+        doc.close()
+
+        prev = existing.get(cid, {})
+        title = prev.get("title") or f"Ders {num} — Feyza & Mırmır"
+        items.append({
+            "id": cid,
+            "num": num,
+            "title": title,
+            "subtitle": f"İngilizce Kelime Macerası · {page_count} sayfa",
+            "pages": page_count,
+            "size": size_str,
+            "cover": f"pdfs/covers/{stem}.jpg",
+            "pagesDir": f"pdfs/pages/{stem}",
+            "url": f"pdfs/{name}",
+            "filename": name
+        })
+
+    items.sort(key=lambda x: x["num"])
+    with open(COMICS_JSON, "w", encoding="utf-8") as f:
+        json.dump(items, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print(f"Updated comics.json with {len(items)} comic(s).")
 
 def export_pages(doc, stem, max_dim=1400, jpeg_quality=76):
     out_dir = os.path.join(PAGES_DIR, stem)
@@ -105,3 +161,5 @@ for name in targets:
         else:
             os.remove(tmp)
             print(f"  Kept original {name}.")
+
+update_comics_json()

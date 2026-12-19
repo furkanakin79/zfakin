@@ -18,19 +18,7 @@
   let initialized = false;
 
   function playPop(freq = 520) {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      gain.gain.setValueAtTime(0.12, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.13);
-    } catch (e) {}
+    if (window.playSoftTone) window.playSoftTone(freq, 'sine', 0.12, 0.12);
   }
 
   function buildPizzaSvg(n, d, size = 210, interactive = false, selectedSet = null) {
@@ -186,6 +174,7 @@
     if (quizSelectedSlices.size === quizTargetNum) {
       playPop(760);
       quizScore++;
+      if (window.ZFStats && window.ZFStats.addStar) window.ZFStats.addStar(1);
       if (window.confetti) window.confetti({ particleCount: 55, spread: 70, origin: { y: 0.6 } });
       if (fb) {
         fb.textContent = `🎉 Harika! ${quizTargetDen} eşit parçadan ${quizTargetNum} tanesini doğru boyadın!`;

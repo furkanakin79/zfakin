@@ -20,19 +20,7 @@
   let initialized = false;
 
   function playBeep(freq = 540) {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      gain.gain.setValueAtTime(0.11, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.13);
-    } catch (e) {}
+    if (window.playSoftTone) window.playSoftTone(freq, 'sine', 0.12, 0.11);
   }
 
   function calcAreaAndPerimeter() {
@@ -136,6 +124,7 @@
     if (chosenVal === correct) {
       playBeep(760);
       roundScore++;
+      if (window.ZFStats && window.ZFStats.addStar) window.ZFStats.addStar(1);
       if (window.confetti) window.confetti({ particleCount: 50, spread: 65, origin: { y: 0.6 } });
       if (fbEl) {
         fbEl.textContent = `🎉 Doğru! ${roundNum} en yakın ${roundMode === 'ten' ? 'onluk' : 'yüzlük'} olarak ${correct}'a yuvarlanır!`;
@@ -181,8 +170,9 @@
       const prevDone = MISSIONS[missionIdx].check(...Object.values(calcAreaAndPerimeter()));
       renderGrid();
       const { area, perimeter } = calcAreaAndPerimeter();
-      if (MISSIONS[missionIdx].check(area, perimeter) && window.confetti) {
-        window.confetti({ particleCount: 55, spread: 70, origin: { y: 0.6 } });
+      if (!prevDone && MISSIONS[missionIdx].check(area, perimeter)) {
+        if (window.ZFStats && window.ZFStats.addStar) window.ZFStats.addStar(1);
+        if (window.confetti) window.confetti({ particleCount: 55, spread: 70, origin: { y: 0.6 } });
       }
     },
     clearGrid() {
